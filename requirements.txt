@@ -1,0 +1,9 @@
+pandas
+numpy
+pymupdf
+Sastrawi
+matplotlib
+seaborn
+scikit-learn
+networkx
+
