@@ -9,15 +9,13 @@ BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "output"
 OUTPUT_DIR.mkdir(exist_ok=True)
 
-INPUT_PATH = OUTPUT_DIR / "V4_kalimat_textrank.csv"
+INPUT_PATH = OUTPUT_DIR / "03_kalimat_textrank.csv"
 if not INPUT_PATH.exists():
     raise FileNotFoundError(
         f"File '{INPUT_PATH}' tidak ditemukan. Jalankan 03_preprocess.py terlebih dahulu."
     )
 
-# ---------------------------------------------------------------------------
 # Parameter TextRank (silakan disesuaikan)
-# ---------------------------------------------------------------------------
 DAMPING = 0.85            # faktor redaman PageRank (nilai standar)
 MAX_ITER = 100            # iterasi maksimum power iteration
 TOL = 1e-6                # batas konvergensi (selisih L1 antar iterasi)
@@ -154,7 +152,7 @@ kolom_out = [
     "kode_emiten", "tahun", "level", "bagian_ringkasan", "peringkat", "urutan_baca",
     "skor_textrank", "halaman", "bagian", "subjudul", "no_kalimat", "kalimat_asli",
 ]
-df_hasil[kolom_out].to_csv(OUTPUT_DIR / "V4_textrank_kalimat_terpilih.csv", index=False)
+df_hasil[kolom_out].to_csv(OUTPUT_DIR / "05_textrank_kalimat_terpilih.csv", index=False)
 
 # ---------------------------------------------------------------------------
 print("\n")
@@ -178,7 +176,7 @@ for (kode, tahun), g in df_dok_hasil.groupby(["kode_emiten", "tahun"]):
     })
 
 df_rekap = pd.DataFrame(rekap_rows).sort_values(["kode_emiten", "tahun"]).reset_index(drop=True)
-df_rekap.to_csv(OUTPUT_DIR / "V4_textrank_ringkasan.csv", index=False)
+df_rekap.to_csv(OUTPUT_DIR / "05_textrank_ringkasan.csv", index=False)
 
 print(df_rekap[["kode_emiten", "tahun", "kalimat_sumber", "kalimat_ringkasan", "rasio_kompresi_pct", "kata_ringkasan"]].to_string(index=False))
 print(f"\nRata-rata rasio kompresi : {df_rekap['rasio_kompresi_pct'].mean():.1f}%")
@@ -206,9 +204,9 @@ for kode, g_kode in df_hasil.groupby("kode_emiten"):
                 baris_md.append(f"- {r['kalimat_asli']} _(hal. {int(r['halaman'])}, skor {r['skor_textrank']:.4f})_")
             baris_md.append("")
 
-md_path = OUTPUT_DIR / "V4_textrank_ringkasan.md"
+md_path = OUTPUT_DIR / "05_textrank_ringkasan.md"
 md_path.write_text("\n".join(baris_md), encoding="utf-8")
 
-print(f"Kalimat terpilih (detail)  : {OUTPUT_DIR / 'V4_textrank_kalimat_terpilih.csv'} ({len(df_hasil)} baris)")
-print(f"Rekap ringkasan / dokumen  : {OUTPUT_DIR / 'V4_textrank_ringkasan.csv'} ({len(df_rekap)} dokumen)")
+print(f"Kalimat terpilih (detail)  : {OUTPUT_DIR / '05_textrank_kalimat_terpilih.csv'} ({len(df_hasil)} baris)")
+print(f"Rekap ringkasan / dokumen  : {OUTPUT_DIR / '05_textrank_ringkasan.csv'} ({len(df_rekap)} dokumen)")
 print(f"Laporan ringkasan terbaca  : {md_path}")

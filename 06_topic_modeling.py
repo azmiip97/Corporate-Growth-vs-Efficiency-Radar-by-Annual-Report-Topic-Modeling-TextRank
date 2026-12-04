@@ -4,7 +4,7 @@ import pandas as pd
 from sklearn.decomposition import LatentDirichletAllocation, NMF
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 
-INPUT_PATH = "output/V4_korpus_preprocessed.csv"
+INPUT_PATH = "output/03_korpus_preprocessed.csv"
 OUTPUT_DIR = "output/"
 N_TOPICS = 6                  # Jumlah topik laten yang diekstrak
 TOP_N_KEYWORDS = 15           # Jumlah kata kunci teratas per topik
@@ -153,8 +153,8 @@ df, col_emiten, col_tahun, col_text = load_corpus(INPUT_PATH)
 df_keywords, df_aggregated = run_nmf_modeling(df, col_emiten, col_tahun, col_text)
 
 # hasil kata kunci topik dan skor proporsi per emiten
-keywords_path = os.path.join(OUTPUT_DIR, "nmf_top15_keywords.csv")
-weights_path = os.path.join(OUTPUT_DIR, "nmf_bobot_topik_emiten.csv")
+keywords_path = os.path.join(OUTPUT_DIR, "06_nmf_top15_keywords.csv")
+weights_path = os.path.join(OUTPUT_DIR, "06_nmf_bobot_topik_emiten.csv")
 
 df_keywords.to_csv(keywords_path, index=False)
 df_aggregated.to_csv(weights_path, index=False)
@@ -166,7 +166,7 @@ for _, row in df_keywords.iterrows():
 #opsional
 if RUN_LDA_BASELINE:
     df_lda_keywords = run_lda_baseline(df, col_text)
-    lda_path = os.path.join(OUTPUT_DIR, "lda_top15_keywords.csv")
+    lda_path = os.path.join(OUTPUT_DIR, "06_lda_top15_keywords.csv")
     df_lda_keywords.to_csv(lda_path, index=False)
     print(f"Baseline LDA disimpan ke: {lda_path}")
 

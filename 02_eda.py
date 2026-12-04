@@ -141,7 +141,7 @@ try:
     axes[1].set_ylabel("Frekuensi")
 
     plt.tight_layout()
-    chart_path = OUTPUT_DIR / "eda_tahap1.png"
+    chart_path = OUTPUT_DIR / "02_eda_tahap1.png"
     plt.savefig(chart_path, dpi=150)
     print(f"\nVisualisasi EDA tersimpan ke: {chart_path}")
 except ImportError:

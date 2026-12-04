@@ -9,7 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "output"
 OUTPUT_DIR.mkdir(exist_ok=True)
 
-INPUT_PATH = OUTPUT_DIR / "V4_korpus_preprocessed.csv"
+INPUT_PATH = OUTPUT_DIR / "03_korpus_preprocessed.csv"
 if not INPUT_PATH.exists():
     raise FileNotFoundError(
         f"File '{INPUT_PATH}' tidak ditemukan. Jalankan 03_preprocess.py terlebih dahulu."
@@ -202,8 +202,8 @@ df_yoy_bagian = pd.DataFrame(hasil_bagian)
 print("Cosine Similarity per Bagian Dokumen:")
 print(df_yoy_bagian.to_string(index=False))
 
-out_yoy_path = OUTPUT_DIR / "V4_yoy_similarity.csv"
-out_bagian_path = OUTPUT_DIR / "V4_yoy_similarity_per_bagian.csv"
+out_yoy_path = OUTPUT_DIR / "04_yoy_similarity.csv"
+out_bagian_path = OUTPUT_DIR / "04_yoy_similarity_per_bagian.csv"
 df_yoy.to_csv(out_yoy_path, index=False)
 df_yoy_bagian.to_csv(out_bagian_path, index=False)
 print(f"\nTabel utama YoY tersimpan ke      : {out_yoy_path}")
@@ -245,7 +245,7 @@ try:
         axes[1].legend(loc="lower right", fontsize=8)
 
     plt.tight_layout()
-    chart_path = OUTPUT_DIR / "yoy_similarity_chart.png"
+    chart_path = OUTPUT_DIR / "04_yoy_similarity_chart.png"
     plt.savefig(chart_path, dpi=150)
     print(f"Visualisasi YoY tersimpan ke      : {chart_path}")
 except ImportError:

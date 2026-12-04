@@ -183,7 +183,7 @@ if not semua_records:
     print(f"Tidak ada data terekstrak. Pastikan file PDF sudah dimasukkan ke folder '{PDF_DIR.name}/'.")
 else:
     df = pd.DataFrame(semua_records)
-    output_path = KORPUS_DIR / "korpus_narasi.csv"
+    output_path = KORPUS_DIR / "01_korpus_narasi.csv"
     df.to_csv(output_path, index=False)
     print(f"Tersimpan {len(df)} baris dari {df['emiten'].nunique()} emiten ke {output_path}.")
 

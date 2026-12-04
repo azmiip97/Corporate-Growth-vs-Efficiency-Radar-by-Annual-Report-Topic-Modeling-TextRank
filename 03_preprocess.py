@@ -80,7 +80,7 @@ df["kata_mentah"] = df["teks"].astype(str).str.split().str.len()
 df["teks_bersih"] = df["teks"].apply(bersihkan_teks)
 df["kata_bersih"] = df["teks_bersih"].str.split().str.len()
 
-out_doc_path = OUTPUT_DIR / "V4_korpus_preprocessed.csv"
+out_doc_path = OUTPUT_DIR / "03_korpus_preprocessed.csv"
 df.to_csv(out_doc_path, index=False)
 
 # [Jalur 2] Pecahan kalimat utuh untuk TextRank Summarization
@@ -103,7 +103,7 @@ for _, r in df.iterrows():
             })
 
 df_kalimat = pd.DataFrame(rows_kalimat)
-out_sent_path = OUTPUT_DIR / "V4_kalimat_textrank.csv"
+out_sent_path = OUTPUT_DIR / "03_kalimat_textrank.csv"
 df_kalimat.to_csv(out_sent_path, index=False)
 
 # Ringkasan hasil sebelum vs sesudah preprocessing
