@@ -159,11 +159,11 @@ weights_path = os.path.join(OUTPUT_DIR, "nmf_bobot_topik_emiten.csv")
 df_keywords.to_csv(keywords_path, index=False)
 df_aggregated.to_csv(weights_path, index=False)
 
-print("15 KATA KUNCI TERATAS PER TOPIK (NMF)")
+print("TOP 15 KATA KUNCI PER TOPIK (NMF)")
 for _, row in df_keywords.iterrows():
     print(f"{row['topic_id']}: {row['keywords']}\n")
 
-# Opsional: jalankan LDA jika flag RUN_LDA_BASELINE diaktifkan
+#opsional
 if RUN_LDA_BASELINE:
     df_lda_keywords = run_lda_baseline(df, col_text)
     lda_path = os.path.join(OUTPUT_DIR, "lda_top15_keywords.csv")
