@@ -137,7 +137,7 @@ def run_lda_baseline(df: pd.DataFrame, col_text: str) -> pd.DataFrame:
     lda_model = LatentDirichletAllocation(
         n_components=N_TOPICS,
         doc_topic_prior=0.1,      # Parameter alpha kecil: tiap dokumen fokus pada sedikit topik
-        topic_word_prior=0.01,    # Parameter beta/eta kecil: tiap topik didominasi kata kunci spesifik
+        topic_word_prior=0.01,    # Parameter eta kecil: tiap topik didominasi kata kunci spesifik
         learning_method="batch",
         random_state=RANDOM_STATE,
         max_iter=100,
@@ -152,7 +152,7 @@ df, col_emiten, col_tahun, col_text = load_corpus(INPUT_PATH)
 # pemodelan topik utama (NMF)
 df_keywords, df_aggregated = run_nmf_modeling(df, col_emiten, col_tahun, col_text)
 
-# Simpan hasil kata kunci topik dan skor proporsi per emiten ke CSV
+# hasil kata kunci topik dan skor proporsi per emiten
 keywords_path = os.path.join(OUTPUT_DIR, "nmf_top15_keywords.csv")
 weights_path = os.path.join(OUTPUT_DIR, "nmf_bobot_topik_emiten.csv")
 
