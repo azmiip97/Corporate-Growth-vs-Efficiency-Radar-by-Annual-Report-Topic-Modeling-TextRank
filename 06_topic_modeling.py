@@ -174,5 +174,60 @@ print(f"File output tersimpan di folder '{OUTPUT_DIR}/'.")
 
 
 
+from sklearn.decomposition import TruncatedSVD
+
+def hitung_topic_diversity(components: np.ndarray, feature_names: np.ndarray, top_n: int = 10) -> float:
+    top_words = []
+    for weights in components:
+        idx = np.argsort(weights)[::-1][:top_n]
+        top_words.extend(feature_names[i] for i in idx)
+    return len(set(top_words)) / max(len(top_words), 1)
+
+def pembandingan_metode_topik(df: pd.DataFrame, col_text: str):
+    tfidf_vec = TfidfVectorizer(ngram_range=(1, 2), max_features=1500, min_df=2, max_df=0.90, sublinear_tf=True)
+    X_tfidf = tfidf_vec.fit_transform(df[col_text])
+    terms_tfidf = tfidf_vec.get_feature_names_out()
+
+    count_vec = CountVectorizer(ngram_range=(1, 2), max_features=1500, min_df=2, max_df=0.90)
+    X_bow = count_vec.fit_transform(df[col_text])
+    terms_bow = count_vec.get_feature_names_out()
+
+    nmf = NMF(n_components=N_TOPICS, init="nndsvda", random_state=RANDOM_STATE, max_iter=500).fit(X_tfidf)
+    lda = LatentDirichletAllocation(
+        n_components=N_TOPICS, doc_topic_prior=0.1, topic_word_prior=0.01,
+        learning_method="batch", random_state=RANDOM_STATE, max_iter=100
+    ).fit(X_bow)
+    lsa = TruncatedSVD(n_components=N_TOPICS, random_state=RANDOM_STATE).fit(X_tfidf)
+
+    comp_df = pd.DataFrame([
+        {
+            "Metode": "NMF (Utama)",
+            "Representasi": "TF-IDF (Sublinear)",
+            "Sifat_Komponen": "Non-negatif & Aditif",
+            "Topic_Diversity_Top10": round(hitung_topic_diversity(nmf.components_, terms_tfidf, 10), 4),
+            "Sample_Topik_1": ", ".join(terms_tfidf[np.argsort(nmf.components_[0])[::-1][:5]]),
+        },
+        {
+            "Metode": "LDA (Baseline)",
+            "Representasi": "Bag-of-Words (Count)",
+            "Sifat_Komponen": "Probabilistik (Dirichlet)",
+            "Topic_Diversity_Top10": round(hitung_topic_diversity(lda.components_, terms_bow, 10), 4),
+            "Sample_Topik_1": ", ".join(terms_bow[np.argsort(lda.components_[0])[::-1][:5]]),
+        },
+        {
+            "Metode": "LSA / TruncatedSVD (Baseline)",
+            "Representasi": "TF-IDF (Sublinear)",
+            "Sifat_Komponen": "Ortogonal (Ada Nilai Negatif)",
+            "Topic_Diversity_Top10": round(hitung_topic_diversity(lsa.components_, terms_tfidf, 10), 4),
+            "Sample_Topik_1": ", ".join(terms_tfidf[np.argsort(lsa.components_[0])[::-1][:5]]),
+        },
+    ])
+    comp_path = os.path.join(OUTPUT_DIR, "06_perbandingan_metode_topik.csv")
+    comp_df.to_csv(comp_path, index=False)
+    print("\nPERBANDINGAN METODE TOPIC MODELING:")
+    print(comp_df.to_string(index=False))
+
+pembandingan_metode_topik(df, col_text)
+
 
 

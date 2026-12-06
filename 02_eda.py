@@ -124,6 +124,66 @@ print("\nTop 15 Frasa (Bigram):")
 for (w1, w2), freq in Counter(zip(semua_token, semua_token[1:])).most_common(15):
     print(f"  {w1 + ' ' + w2:<26} : {freq}")
 
+
+
+print("\n")
+print("[7/7] AUDIT TUMPANG TINDIH (OVERLAP) & KESEIMBANGAN VOLUME 2024 VS 2025")
+print("-" * 65)
+
+def pecah_kalimat_audit(teks: str) -> set[str]:
+    teks_aman = re.sub(r"\b(PT|Tbk|No|Rp|Dr|Ir|H|Hj)\.", r"\1<TITIK>", str(teks).strip())
+    kal_list = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", teks_aman)
+    return {
+        re.sub(r"\s+", " ", k.replace("<TITIK>", ".").strip().lower())
+        for k in kal_list
+        if len(k.split()) >= 6
+    }
+
+df_dok_eda = (
+    df.groupby(["kode_emiten", "tahun"], as_index=False)
+    .agg(
+        total_halaman=("halaman", "count"),
+        total_kata=("jumlah_kata", "sum"),
+        teks_gabung=("teks", " ".join),
+    )
+    .sort_values(["kode_emiten", "tahun"])
+)
+
+audit_rows = []
+for kode, grp in df_dok_eda.groupby("kode_emiten"):
+    grp = grp.sort_values("tahun")
+    if len(grp) < 2:
+        continue
+    d24, d25 = grp.iloc[0], grp.iloc[1]
+    kal24 = pecah_kalimat_audit(d24["teks_gabung"])
+    kal25 = pecah_kalimat_audit(d25["teks_gabung"])
+    irisan = kal24 & kal25
+
+    rasio_kata = d25["total_kata"] / max(d24["total_kata"], 1)
+    pct_overlap = (len(irisan) / max(len(kal25), 1)) * 100
+
+    audit_rows.append({
+        "kode_emiten": kode,
+        "hal_2024": int(d24["total_halaman"]),
+        "hal_2025": int(d25["total_halaman"]),
+        "kata_2024": int(d24["total_kata"]),
+        "kata_2025": int(d25["total_kata"]),
+        "rasio_kata_25_24": round(rasio_kata, 2),
+        "kalimat_identik": len(irisan),
+        "overlap_pct": round(pct_overlap, 2),
+    })
+
+df_audit_yoy = pd.DataFrame(audit_rows)
+print(df_audit_yoy.to_string(index=False))
+print("\nRingkasan Rasio Volume & Overlap Lintas Tahun:")
+print(df_audit_yoy[["rasio_kata_25_24", "overlap_pct"]].describe().round(2))
+df_audit_yoy.to_csv(OUTPUT_DIR / "02_audit_overlap_dan_keseimbangan.csv", index=False)
+
+
+
+
+
+
 # Simpan grafik EDA tahap 1 ke folder output_v4/
 try:
     import matplotlib.pyplot as plt

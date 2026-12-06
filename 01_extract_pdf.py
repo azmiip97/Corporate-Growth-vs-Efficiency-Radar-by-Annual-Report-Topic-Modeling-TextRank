@@ -76,6 +76,8 @@ def is_narasi_indonesia(teks: str) -> bool:
     return id_score >= 2 and id_score > en_score and rasio_angka < 0.12
 
 
+STATS_BAHASA = {"id_lolos": 0, "non_id_dibuang": 0}
+
 def ekstrak_pdf(pdf_path: Path) -> list[dict]:
     doc = pymupdf.open(pdf_path)
     kode_emiten, tahun = deteksi_identitas_dokumen(pdf_path, doc)
@@ -143,8 +145,19 @@ def ekstrak_pdf(pdf_path: Path) -> list[dict]:
                 continue
 
             # Ambil paragraf isi hanya jika berada di bab target
-            if bab_aktif in {"Laporan Manajemen", "MD&A"} and is_narasi_indonesia(teks):
-                paragraf_halaman.append(teks)
+            # if bab_aktif in {"Laporan Manajemen", "MD&A"} and is_narasi_indonesia(teks):
+            #     paragraf_halaman.append(teks)
+
+
+            if bab_aktif in {"Laporan Manajemen", "MD&A"}:
+                if is_narasi_indonesia(teks):
+                    paragraf_halaman.append(teks)
+                    STATS_BAHASA["id_lolos"] += 1
+                else:
+                    STATS_BAHASA["non_id_dibuang"] += 1
+
+
+
 
         teks_gabung = " ".join(paragraf_halaman)
         # Hapus subjudul kapital ber-font normal di awal blok
@@ -185,6 +198,13 @@ else:
     df = pd.DataFrame(semua_records)
     output_path = KORPUS_DIR / "01_korpus_narasi.csv"
     df.to_csv(output_path, index=False)
+    total_blok = STATS_BAHASA["id_lolos"] + STATS_BAHASA["non_id_dibuang"]
+    pct_id = (STATS_BAHASA["id_lolos"] / max(total_blok, 1)) * 100
+    print(
+        f"Filter Bahasa -> Lolos (ID): {STATS_BAHASA['id_lolos']} blok ({pct_id:.1f}%) | "
+        f"Dibuang (EN/Non-narasi): {STATS_BAHASA['non_id_dibuang']} blok"
+    )
+    
     print(f"Tersimpan {len(df)} baris dari {df['emiten'].nunique()} emiten ke {output_path}.")
 
 
